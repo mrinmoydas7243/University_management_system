@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>University Events</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    :root {
+      --primary-color: #2c3e50;
+      --secondary-color: #3498db;
+      --accent-color: #e74c3c;
+      --light-color: #ecf0f1;
+      --dark-color: #2c3e50;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+      background-color: #f5f7fa;
+      color: #333;
+    }
+    
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+    /* Sidebar Styles */
+    .sidebar {
+        width: var(--sidebar-width);
+        background: var(--primary-color);
+        color: white;
+        padding: 20px 0;
+        position: fixed;
+        height: 100%;
+        transition: all 0.3s;
+        z-index: 1000;
+      }
+      
+      .sidebar h2 {
+        text-align: center;
+        margin-bottom: 30px;
+        padding: 0 20px;
+        font-size: 1.5rem;
+        color: white;
+      }
+      
+      .sidebar ul {
+        list-style: none;
+      }
+      
+      .sidebar li {
+        margin-bottom: 5px;
+      }
+      
+      .sidebar a {
+        display: block;
+        color: white;
+        text-decoration: none;
+        padding: 12px 20px;
+        transition: all 0.3s;
+        font-size: 0.95rem;
+      }
+      
+      .sidebar a:hover {
+        background: rgba(255, 255, 255, 0.1);
+        padding-left: 25px;
+      }
+      
+      .sidebar a i {
+        margin-right: 10px;
+        width: 20px;
+        text-align: center;
+      }
+      
+      .sidebar .active a {
+        background: var(--secondary-color);
+        font-weight: 600;
+      }
+      
+    /* Main Content Styles */
+    .main {
+      flex: 1;
+      margin-left: 250px;
+      padding: 20px;
+    }
+    
+    .header {
+      background: white;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      margin-bottom: 30px;
+      border-radius: 8px;
+    }
+    
+    /* Events Grid */
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 25px;
+    }
+    
+    .event-card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .event-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .event-image {
+      height: 180px;
+      background-size: cover;
+      background-position: center;
+    }
+    
+    .event-details {
+      padding: 20px;
+    }
+    
+    .event-title {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+      color: var(--primary-color);
+    }
+    
+    .event-meta {
+      display: flex;
+      margin-bottom: 15px;
+      color: #7f8c8d;
+      font-size: 0.9rem;
+    }
+    
+    .event-meta div {
+      margin-right: 15px;
+      display: flex;
+      align-items: center;
+    }
+    
+    .event-meta i {
+      margin-right: 5px;
+    }
+    
+    .event-description {
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+    
+    .event-actions {
+      display: flex;
+      justify-content: space-between;
+    }
+    
+    .btn {
+      padding: 10px 20px;
+      border-radius: 5px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    
+    .btn-primary {
+      background: var(--secondary-color);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #2980b9;
+    }
+    
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--secondary-color);
+      color: var(--secondary-color);
+    }
+    
+    .btn-outline:hover {
+      background: var(--secondary-color);
+      color: white;
+    }
+    
+    /* Event Categories */
+    .event-categories {
+      display: flex;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .category-btn {
+      padding: 8px 15px;
+      margin-right: 10px;
+      margin-bottom: 10px;
+      background: #e0e0e0;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .category-btn.active {
+      background: var(--secondary-color);
+      color: white;
+    }
+    
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .modal-content {
+      background: white;
+      width: 90%;
+      max-width: 600px;
+      border-radius: 10px;
+      padding: 30px;
+      position: relative;
+    }
+    
+    .close-modal {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #7f8c8d;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    
+    .form-group textarea {
+      min-height: 100px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Sidebar (same as dashboard) -->
+    <nav class="sidebar">
+      <h2>UniPortal</h2>
+      <ul>
+        <li class="active"><a href="../dashboard/student.php"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+      </ul>      
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+      <div class="header">
+        <h1>University Events</h1>
+        <p>Discover and register for upcoming college events</p>
+      </div>
+
+      <div class="event-categories">
+        <button class="category-btn active">All Events</button>
+        <button class="category-btn">Academic</button>
+        <button class="category-btn">Cultural</button>
+        <button class="category-btn">Sports</button>
+        <button class="category-btn">Workshops</button>
+      </div>
+
+      <div class="events-grid">
+        <!-- Event Card 1 -->
+        <div class="event-card">
+          <div class="event-image" style="background-image: url('https://images.unsplash.com/photo-1505373877841-8d25f7d46678');"></div>
+          <div class="event-details">
+            <h3 class="event-title">Tech Symposium 2025</h3>
+            <div class="event-meta">
+              <div><i class="fas fa-calendar-day"></i> May 15, 2023</div>
+              <div><i class="fas fa-clock"></i> 10:00 AM - 4:00 PM</div>
+              <div><i class="fas fa-map-marker-alt"></i> Main Auditorium</div>
+            </div>
+            <p class="event-description">
+              Annual technology symposium featuring industry leaders and innovative student projects. 
+              Includes keynote speeches, panel discussions, and project exhibitions.
+            </p>
+            <div class="event-actions">
+              <button class="btn btn-primary register-btn" data-event="Tech Symposium 2023">
+                Register Now
+              </button>
+              <button class="btn btn-outline">
+                More Details
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Event Card 2 -->
+        <div class="event-card">
+          <div class="event-image" style="background-image: url('https://images.unsplash.com/photo-1540575467063-178a50c2df87');"></div>
+          <div class="event-details">
+            <h3 class="event-title">AnnandaDhara 2k25</h3>
+            <div class="event-meta">
+              <div><i class="fas fa-calendar-day"></i> May 17-18, 2025</div>
+              <div><i class="fas fa-clock"></i> 5:00 PM - 10:00 PM</div>
+              <div><i class="fas fa-map-marker-alt"></i> University Ground</div>
+            </div>
+            <p class="event-description">
+                🎉 Anandadhara 2025 is here!
+Get ready for a spectacular celebration of culture, talent, and unforgettable vibes.
+💃🎤 Join the fest, feel the pulse — where tradition meets excitement!
+            </p>
+            <div class="event-actions">
+              <button class="btn btn-primary register-btn" data-event="Sports Day">
+                Register Now
+              </button>
+              <button class="btn btn-outline">
+                More Details
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add more event cards as needed -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Registration Modal -->
+  <div class="modal" id="registrationModal">
+    <div class="modal-content">
+      <span class="close-modal">&times;</span>
+      <h2>Event Registration</h2>
+      <form id="registrationForm">
+        <div class="form-group">
+          <label for="eventName">Event</label>
+          <input type="text" id="eventName" readonly>
+        </div>
+        <div class="form-group">
+          <label for="studentName">Full Name</label>
+          <input type="text" id="studentName" required>
+        </div>
+        <div class="form-group">
+          <label for="studentId">Student ID</label>
+          <input type="text" id="studentId" required>
+        </div>
+        <div class="form-group">
+          <label for="studentEmail">Email</label>
+          <input type="email" id="studentEmail" required>
+        </div>
+        <div class="form-group">
+          <label for="studentDepartment">Department</label>
+          <select id="studentDepartment" required>
+            <option value="">Select Department</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Electrical Engineering">Electrical Engineering</option>
+            <option value="Mechanical Engineering">Mechanical Engineering</option>
+            <option value="Business Administration">Business Administration</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit Registration</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Registration Modal
+    const modal = document.getElementById('registrationModal');
+    const registerBtns = document.querySelectorAll('.register-btn');
+    const closeModal = document.querySelector('.close-modal');
+    const eventNameField = document.getElementById('eventName');
+    const registrationForm = document.getElementById('registrationForm');
+    
+    // Open modal when register button is clicked
+    registerBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const eventName = btn.getAttribute('data-event');
+        eventNameField.value = eventName;
+        modal.style.display = 'flex';
+      });
+    });
+    
+    // Close modal
+    closeModal.addEventListener('click', () => {
+      modal.style.display = 'none';
+    });
+    
+    // Close modal when clicking outside
+    window.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.style.display = 'none';
+      }
+    });
+    
+    // Form submission
+    registrationForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      // Get form values
+      const formData = {
+        event: eventNameField.value,
+        name: document.getElementById('studentName').value,
+        id: document.getElementById('studentId').value,
+        email: document.getElementById('studentEmail').value,
+        department: document.getElementById('studentDepartment').value,
+        timestamp: new Date().toISOString()
+      };
+      
+      // Save to localStorage (in real app, send to server)
+      let registrations = JSON.parse(localStorage.getItem('eventRegistrations') || []);
+      registrations.push(formData);
+      localStorage.setItem('eventRegistrations', JSON.stringify(registrations));
+      
+      // Show success message
+      alert(Successfully registered for ${formData.event}!);
+      
+      // Close modal and reset form
+      modal.style.display = 'none';
+      registrationForm.reset();
+    });
+    
+    // Category filtering
+    const categoryBtns = document.querySelectorAll('.category-btn');
+    categoryBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        categoryBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        // In a complete implementation, this would filter the events
+      });
+    });
+  </script>
+</body>
+</html>

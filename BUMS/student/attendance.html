@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendance Management | UniPortal</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #2c3e50;
+      --secondary-color: #3498db;
+      --accent-color: #e74c3c;
+      --success-color: #2ecc71;
+      --warning-color: #f39c12;
+      --light-color: #ecf0f1;
+      --sidebar-width: 240px;
+      --header-height: 70px;
+      --card-radius: 10px;
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f8fafc;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--primary-color);
+      color: white;
+      padding: 25px 0;
+      position: fixed;
+      height: 100%;
+      transition: var(--transition);
+      z-index: 1000;
+      box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar-header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding: 0 20px;
+    }
+
+    .sidebar-header img {
+      width: 120px;
+      height: auto;
+      margin-bottom: 10px;
+    }
+
+    .sidebar ul {
+      list-style: none;
+    }
+
+    .sidebar li {
+      margin-bottom: 5px;
+    }
+
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      color: rgba(255, 255, 255, 0.9);
+      text-decoration: none;
+      padding: 12px 25px;
+      transition: var(--transition);
+      font-size: 0.95rem;
+      font-weight: 400;
+      border-left: 4px solid transparent;
+    }
+
+    .sidebar a:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      padding-left: 30px;
+      border-left: 4px solid var(--secondary-color);
+    }
+
+    .sidebar a i {
+      margin-right: 12px;
+      width: 20px;
+      text-align: center;
+      font-size: 1.1rem;
+    }
+
+    .sidebar .active a {
+      background: linear-gradient(90deg, rgba(52, 152, 219, 0.2) 0%, rgba(52, 152, 219, 0.05) 100%);
+      color: white;
+      font-weight: 500;
+      border-left: 4px solid var(--secondary-color);
+    }
+
+    /* Main Content Styles */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: white;
+      padding: 0 30px;
+      height: var(--header-height);
+      box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .profile span {
+      font-weight: 500;
+      color: var(--primary-color);
+      font-size: 0.95rem;
+    }
+
+    .profile img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--light-color);
+      transition: var(--transition);
+    }
+
+    .profile:hover img {
+      border-color: var(--secondary-color);
+    }
+
+    /* Attendance Dashboard */
+    .dashboard {
+      flex: 1;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    .attendance-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .attendance-header h2 {
+      font-size: 1.4rem;
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    .filter-controls {
+      display: flex;
+      gap: 15px;
+    }
+
+    .select-control {
+      padding: 8px 15px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+      font-size: 0.95rem;
+      background-color: white;
+      cursor: pointer;
+    }
+
+    /* Attendance Cards */
+    .attendance-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .attendance-card {
+      background: white;
+      border-radius: var(--card-radius);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      padding: 25px;
+      transition: var(--transition);
+      border: 1px solid rgba(0, 0, 0, 0.03);
+    }
+
+    .attendance-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .attendance-card h3 {
+      color: var(--primary-color);
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .attendance-card h3 .badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .badge-success {
+      background: rgba(46, 204, 113, 0.1);
+      color: var(--success-color);
+    }
+
+    .badge-warning {
+      background: rgba(243, 156, 18, 0.1);
+      color: var(--warning-color);
+    }
+
+    .badge-danger {
+      background: rgba(231, 76, 60, 0.1);
+      color: var(--accent-color);
+    }
+
+    .progress-container {
+      margin: 20px 0;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: #f1f1f1;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 5px;
+      transition: width 1s ease-in-out;
+    }
+
+    .progress-success {
+      background: var(--success-color);
+    }
+
+    .progress-warning {
+      background: var(--warning-color);
+    }
+
+    .progress-danger {
+      background: var(--accent-color);
+    }
+
+    .progress-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: #555;
+    }
+
+    .attendance-details {
+      margin-top: 20px;
+      border-top: 1px solid #eee;
+      padding-top: 15px;
+    }
+
+    .detail-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .detail-item span:first-child {
+      color: #555;
+    }
+
+    .detail-item span:last-child {
+      font-weight: 500;
+      color: var(--primary-color);
+    }
+
+    .view-report {
+      display: inline-block;
+      margin-top: 15px;
+      color: var(--secondary-color);
+      font-weight: 500;
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .view-report:hover {
+      color: #2980b9;
+      text-decoration: underline;
+    }
+
+    /* Attendance Calendar */
+    .calendar-container {
+      background: white;
+      border-radius: var(--card-radius);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      padding: 25px;
+      margin-top: 25px;
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .calendar-header h3 {
+      font-size: 1.2rem;
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    .calendar-nav {
+      display: flex;
+      gap: 10px;
+    }
+
+    .calendar-nav button {
+      background: var(--light-color);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .calendar-nav button:hover {
+      background: var(--secondary-color);
+      color: white;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+    }
+
+    .calendar-day-header {
+      text-align: center;
+      font-weight: 600;
+      color: var(--primary-color);
+      font-size: 0.9rem;
+      padding: 5px;
+    }
+
+    .calendar-day {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .calendar-day:hover {
+      background: #f1f1f1;
+    }
+
+    .calendar-day.today {
+      background: var(--secondary-color);
+      color: white;
+    }
+
+    .calendar-day.present::after {
+      content: '';
+      position: absolute;
+      bottom: 5px;
+      width: 6px;
+      height: 6px;
+      background: var(--success-color);
+      border-radius: 50%;
+    }
+
+    .calendar-day.absent::after {
+      content: '';
+      position: absolute;
+      bottom: 5px;
+      width: 6px;
+      height: 6px;
+      background: var(--accent-color);
+      border-radius: 50%;
+    }
+
+    .calendar-day.leave::after {
+      content: '';
+      position: absolute;
+      bottom: 5px;
+      width: 6px;
+      height: 6px;
+      background: var(--warning-color);
+      border-radius: 50%;
+    }
+
+    /* Footer */
+    footer {
+      background-color: var(--primary-color);
+      color: white;
+      text-align: center;
+      padding: 20px;
+      font-size: 0.9rem;
+      margin-top: auto;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 992px) {
+      .sidebar {
+        width: 80px;
+        overflow: hidden;
+      }
+      
+      .sidebar-header img {
+        width: 50px;
+      }
+      
+      .sidebar-header h2,
+      .sidebar a span {
+        display: none;
+      }
+      
+      .sidebar a {
+        justify-content: center;
+        padding: 15px 0;
+      }
+      
+      .sidebar a i {
+        margin-right: 0;
+        font-size: 1.2rem;
+      }
+      
+      .main {
+        margin-left: 80px;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .attendance-cards {
+        grid-template-columns: 1fr;
+      }
+      
+      .attendance-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+      
+      .filter-controls {
+        width: 100%;
+        flex-direction: column;
+      }
+      
+      .select-control {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/logo.png" alt="University Logo" />
+      </div>
+      <ul>
+        <li><a href="../dashboard/student.php"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+        <li class="active"><a href="attendance.html"><i class="fas fa-calendar-check"></i><span>Attendance</span></a></li>
+        <li><a href="hostel.html"><i class="fas fa-bed"></i><span>Hostel</span></a></li>
+        <li><a href="canteen.html"><i class="fas fa-utensils"></i><span>Canteen</span></a></li>
+        <li><a href="libraries.html"><i class="fas fa-book"></i><span>Library</span></a></li>
+        <li><a href="change-password.html"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+        <li><a href="logout.html"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+      </ul>  
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="header">
+        <h1>Attendance Management</h1>
+        <div class="profile">
+          <span>Student ID: 2025XYZ</span>
+          <img src="https://ui-avatars.com/api/?name=Mrinmoy&background=3498db&color=fff" alt="Profile" />
+        </div>
+      </header>
+
+      <section class="dashboard">
+        <div class="attendance-header">
+          <h2>Your Attendance Summary</h2>
+          <div class="filter-controls">
+            <select class="select-control">
+              <option>All Subjects</option>
+              <option>Artificial Intelligence</option>
+              <option>Database Management</option>
+              <option>Operating Systems</option>
+            </select>
+            <select class="select-control">
+              <option>Current Semester</option>
+              <option>Semester 1</option>
+              <option>Semester 2</option>
+              <option>Semester 3</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="attendance-cards">
+          <!-- AI Attendance Card -->
+          <div class="attendance-card">
+            <h3>Artificial Intelligence <span class="badge badge-success">Good</span></h3>
+            <div class="progress-container">
+              <div class="progress-bar">
+                <div class="progress-fill progress-success" style="width: 90%"></div>
+              </div>
+              <div class="progress-stats">
+                <span>90% Present</span>
+                <span>18/20 Classes</span>
+              </div>
+            </div>
+            <div class="attendance-details">
+              <div class="detail-item">
+                <span>Present:</span>
+                <span>18 Classes</span>
+              </div>
+              <div class="detail-item">
+                <span>Absent:</span>
+                <span>2 Classes</span>
+              </div>
+              <div class="detail-item">
+                <span>On Leave:</span>
+                <span>0 Classes</span>
+              </div>
+              <a href="#" class="view-report">View Detailed Report <i class="fas fa-chevron-right"></i></a>
+            </div>
+          </div>
+
+          <!-- DBMS Attendance Card -->
+          <div class="attendance-card">
+            <h3>Database Management <span class="badge badge-success">Excellent</span></h3>
+            <div class="progress-container">
+              <div class="progress-bar">
+                <div class="progress-fill progress-success" style="width: 95%"></div>
+              </div>
+              <div class="progress-stats">
+                <span>95% Present</span>
+                <span>19/20 Classes</span>
+              </div>
+            </div>
+            <div class="attendance-details">
+              <div class="detail-item">
+                <span>Present:</span>
+                <span>19 Classes</span>
+              </div>
+              <div class="detail-item">
+                <span>Absent:</span>
+                <span>1 Class</span>
+              </div>
+              <div class="detail-item">
+                <span>On Leave:</span>
+                <span>0 Classes</span>
+              </div>
+              <a href="#" class="view-report">View Detailed Report <i class="fas fa-chevron-right"></i></a>
+            </div>
+          </div>
+
+          <!-- OS Attendance Card -->
+          <div class="attendance-card">
+            <h3>Operating Systems <span class="badge badge-warning">Warning</span></h3>
+            <div class="progress-container">
+              <div class="progress-bar">
+                <div class="progress-fill progress-warning" style="width: 75%"></div>
+              </div>
+              <div class="progress-stats">
+                <span>75% Present</span>
+                <span>15/20 Classes</span>
+              </div>
+            </div>
+            <div class="attendance-details">
+              <div class="detail-item">
+                <span>Present:</span>
+                <span>15 Classes</span>
+              </div>
+              <div class="detail-item">
+                <span>Absent:</span>
+                <span>5 Classes</span>
+              </div>
+              <div class="detail-item">
+                <span>On Leave:</span>
+                <span>0 Classes</span>
+              </div>
+              <a href="#" class="view-report">View Detailed Report <i class="fas fa-chevron-right"></i></a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attendance Calendar -->
+        <div class="calendar-container">
+          <div class="calendar-header">
+            <h3>May 2024 Attendance</h3>
+            <div class="calendar-nav">
+              <button><i class="fas fa-chevron-left"></i></button>
+              <button><i class="fas fa-chevron-right"></i></button>
+            </div>
+          </div>
+          <div class="calendar-grid">
+            <div class="calendar-day-header">Sun</div>
+            <div class="calendar-day-header">Mon</div>
+            <div class="calendar-day-header">Tue</div>
+            <div class="calendar-day-header">Wed</div>
+            <div class="calendar-day-header">Thu</div>
+            <div class="calendar-day-header">Fri</div>
+            <div class="calendar-day-header">Sat</div>
+            
+            <!-- Calendar Days -->
+            <div class="calendar-day">29</div>
+            <div class="calendar-day">30</div>
+            <div class="calendar-day present">1</div>
+            <div class="calendar-day present">2</div>
+            <div class="calendar-day present">3</div>
+            <div class="calendar-day present">4</div>
+            <div class="calendar-day">5</div>
+            
+            <div class="calendar-day">6</div>
+            <div class="calendar-day present">7</div>
+            <div class="calendar-day present">8</div>
+            <div class="calendar-day absent">9</div>
+            <div class="calendar-day present">10</div>
+            <div class="calendar-day present">11</div>
+            <div class="calendar-day">12</div>
+            
+            <div class="calendar-day">13</div>
+            <div class="calendar-day present">14</div>
+            <div class="calendar-day present">15</div>
+            <div class="calendar-day present">16</div>
+            <div class="calendar-day leave">17</div>
+            <div class="calendar-day present">18</div>
+            <div class="calendar-day">19</div>
+            
+            <div class="calendar-day">20</div>
+            <div class="calendar-day present">21</div>
+            <div class="calendar-day present">22</div>
+            <div class="calendar-day present">23</div>
+            <div class="calendar-day present">24</div>
+            <div class="calendar-day today">25</div>
+            <div class="calendar-day">26</div>
+            
+            <div class="calendar-day">27</div>
+            <div class="calendar-day">28</div>
+            <div class="calendar-day">29</div>
+            <div class="calendar-day">30</div>
+            <div class="calendar-day">31</div>
+            <div class="calendar-day">1</div>
+            <div class="calendar-day">2</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 UniPortal. All rights reserved. Developed by Team Silent (BWU)</p>
+  </footer>
+
+  <script>
+    // Simple calendar navigation
+    document.querySelectorAll('.calendar-nav button').forEach(button => {
+      button.addEventListener('click', () => {
+        // In a real application, this would change the month
+        alert('Month navigation would be implemented here');
+      });
+    });
+
+    // Make calendar days clickable
+    document.querySelectorAll('.calendar-day').forEach(day => {
+      day.addEventListener('click', () => {
+        if(day.textContent.trim() && !isNaN(day.textContent)) {
+          alert(`Viewing attendance details for May ${day.textContent}`);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
